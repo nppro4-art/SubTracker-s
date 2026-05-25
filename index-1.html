@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SubTracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Outfit',sans-serif;background:#f4f5f9;color:#1a1a2e;transition:background .3s,color .3s;}
+body.dark{background:#0f0f1a;color:#e8e8f0;}
+input,select,textarea{outline:none;font-family:'Outfit',sans-serif;}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box-shadow:0 0 0 3px rgba(108,92,231,0.12)!important;}
+:root{--accent:#6C5CE7;--card:#fff;--border:#e8eaf0;--muted:#9a9aaa;--inp:#f7f8fc;--bg:#f4f5f9;--txt:#1a1a2e;}
+body.dark{--card:#1c1c2e;--border:#2e2e42;--muted:#7a7a9a;--inp:#2a2a40;--bg:#0f0f1a;--txt:#e8e8f0;}
+header{background:var(--card);border-bottom:1px solid var(--border);padding:0 20px;height:58px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 1px 4px rgba(0,0,0,0.04);}
+.logo{display:flex;align-items:center;gap:8px;}
+.logo-mark{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#a29bfe);color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;}
+.logo-text{font-weight:800;font-size:17px;color:var(--txt);}
+.header-right{display:flex;align-items:center;gap:6px;}
+.icon-btn{background:var(--inp);border:1px solid var(--border);border-radius:8px;width:32px;height:32px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;color:var(--muted);}
+.cur-select{background:var(--inp);border:1px solid var(--border);border-radius:8px;padding:5px 8px;font-size:12px;color:var(--txt);cursor:pointer;font-family:'Outfit',sans-serif;}
+nav{display:flex;gap:2px;}
+.nav-btn{background:transparent;border:none;color:var(--muted);border-radius:8px;width:36px;height:36px;cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.nav-btn.active{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent);}
+main{max-width:1060px;margin:0 auto;padding:24px 16px 80px;}
+.page{display:none;animation:fadeUp .3s ease;}
+.page.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+h1{font-size:24px;font-weight:800;margin-bottom:4px;}
+.sub-title{color:var(--muted);font-size:14px;margin-bottom:20px;}
+.page-top{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:20px;}
+.btn-primary{background:var(--accent);color:#fff;border:none;border-radius:10px;padding:9px 16px;font-weight:700;font-size:13px;cursor:pointer;font-family:'Outfit',sans-serif;transition:opacity .15s;}
+.btn-primary:hover{opacity:.88;}
+.btn-secondary{background:var(--card);color:var(--txt);border:1px solid var(--border);border-radius:10px;padding:9px 16px;font-weight:600;font-size:13px;cursor:pointer;font-family:'Outfit',sans-serif;}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-bottom:18px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;box-shadow:0 1px 4px rgba(0,0,0,0.04);}
+.stat-card.main{background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 75%,transparent));border:none;}
+.stat-icon{font-size:20px;margin-bottom:8px;}
+.stat-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:4px;}
+.stat-card.main .stat-label{color:rgba(255,255,255,.7);}
+.stat-val{font-size:26px;font-weight:800;color:var(--txt);}
+.stat-card.main .stat-val{color:#fff;}
+.stat-hint{font-size:12px;color:var(--muted);margin-top:4px;}
+.stat-card.main .stat-hint{color:rgba(255,255,255,.6);}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,0.04);}
+.card-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:14px;}
+.alert-banner{border:1px solid #FECA57;border-radius:12px;padding:12px 16px;margin-bottom:16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#fffbe6;}
+body.dark .alert-banner{background:#2a2210;}
+.alert-chip{border:1px solid;border-radius:20px;padding:3px 12px;font-size:12px;font-weight:600;}
+.over-budget{background:#fff0f0;border:1px solid #FF6B6B;border-radius:12px;padding:12px 16px;margin-bottom:16px;color:#FF6B6B;font-weight:700;font-size:13px;}
+body.dark .over-budget{background:#2a1010;}
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.bar-label{width:90px;font-size:12px;font-weight:600;color:var(--txt);}
+.bar-track{flex:1;height:7px;background:var(--inp);border-radius:3px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:3px;transition:width .6s ease;}
+.bar-amt{width:80px;text-align:right;font-size:11px;font-weight:700;color:var(--txt);}
+.renew-row{display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--inp);border-radius:9px;margin-bottom:6px;border-left:3px solid;}
+.filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+.chip{background:var(--inp);border:1px solid var(--border);color:var(--muted);border-radius:20px;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Outfit',sans-serif;transition:all .15s;}
+.chip.active{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,transparent);}
+.toolbar{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+.sort-select{background:var(--inp);border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-size:12px;color:var(--txt);cursor:pointer;font-family:'Outfit',sans-serif;}
+.sub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:12px;}
+.sub-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:15px;box-shadow:0 1px 4px rgba(0,0,0,0.04);position:relative;border-top-width:4px;transition:transform .2s,box-shadow .2s;}
+.sub-card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,0.08);}
+.sub-head{display:flex;align-items:center;gap:9px;margin-bottom:11px;}
+.sub-avatar{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.sub-name{font-weight:700;font-size:14px;color:var(--txt);}
+.sub-cat{font-size:11px;color:var(--muted);}
+.sub-actions{display:flex;gap:3px;margin-left:auto;}
+.act-btn{background:var(--inp);border:none;color:var(--muted);width:26px;height:26px;border-radius:6px;cursor:pointer;font-size:11px;}
+.act-btn.red{background:#fff0f0;color:#FF6B6B;}
+.sub-price{font-size:22px;font-weight:800;color:var(--txt);margin-bottom:3px;}
+.sub-monthly{font-size:11px;color:var(--muted);margin-bottom:8px;}
+.tags-row{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px;}
+.tag{font-size:11px;padding:2px 8px;border-radius:20px;font-weight:600;}
+.sub-note{font-size:12px;color:var(--muted);font-style:italic;margin-top:6px;}
+.pause-badge{position:absolute;top:10px;right:10px;background:#FF9F43;color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;}
+.doc-list{display:flex;flex-direction:column;gap:10px;}
+.doc-card{background:var(--card);border:1px solid var(--border);border-left-width:4px;border-radius:12px;padding:14px 16px;display:flex;align-items:flex-start;gap:12px;box-shadow:0 1px 4px rgba(0,0,0,0.04);}
+.doc-icon{font-size:24px;flex-shrink:0;}
+.doc-body{flex:1;}
+.doc-name{font-weight:700;font-size:14px;color:var(--txt);margin-bottom:5px;}
+.doc-note{font-size:12px;color:var(--muted);font-style:italic;margin-top:4px;}
+.member-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:18px;}
+.member-card{background:var(--inp);border-radius:12px;padding:14px;position:relative;border:1px solid var(--border);}
+.empty{text-align:center;padding:60px 20px;}
+.empty-emoji{font-size:44px;margin-bottom:14px;}
+.empty-title{font-size:18px;font-weight:700;margin-bottom:8px;color:var(--txt);}
+.empty-sub{color:var(--muted);margin-bottom:20px;font-size:14px;}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;}
+.modal{background:var(--card);border-radius:18px;padding:24px;width:100%;max-width:500px;max-height:90vh;overflow-y:auto;border:1px solid var(--border);box-shadow:0 20px 60px rgba(0,0,0,.15);animation:fadeUp .25s ease;}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+.modal-title{font-size:18px;font-weight:800;color:var(--txt);}
+.close-btn{background:var(--inp);border:none;color:var(--muted);width:28px;height:28px;border-radius:7px;cursor:pointer;font-size:13px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:18px;}
+.form-group{display:flex;flex-direction:column;gap:5px;}
+.form-group.full{grid-column:1/-1;}
+.field-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;}
+.f-input{background:var(--inp);border:1px solid var(--border);border-radius:9px;padding:9px 11px;color:var(--txt);font-size:13px;font-family:'Outfit',sans-serif;width:100%;transition:border-color .2s,box-shadow .2s;}
+.f-select{background:var(--inp);border:1px solid var(--border);border-radius:9px;padding:9px 11px;color:var(--txt);font-size:13px;cursor:pointer;font-family:'Outfit',sans-serif;width:100%;}
+.color-picker{display:flex;gap:7px;flex-wrap:wrap;}
+.color-dot{width:26px;height:26px;border-radius:50%;cursor:pointer;transition:box-shadow .15s;}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;}
+.toast{position:fixed;top:20px;right:20px;z-index:9999;padding:11px 18px;border-radius:12px;color:#fff;font-weight:600;font-size:14px;box-shadow:0 4px 20px rgba(0,0,0,.15);animation:fadeUp .3s ease;pointer-events:none;}
+.budget-bar-track{height:8px;background:var(--inp);border-radius:4px;overflow:hidden;margin-bottom:6px;}
+.budget-bar-fill{height:100%;border-radius:4px;transition:width .6s ease;}
+.settings-tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:20px;}
+.member-toggle{padding:5px 12px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'Outfit',sans-serif;font-weight:600;font-size:12px;cursor:pointer;transition:all .15s;}
+.pin-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);}
+.pin-box{background:var(--card);border-radius:20px;padding:38px;text-align:center;width:300px;border:1px solid var(--border);box-shadow:0 20px 60px rgba(0,0,0,.1);}
+@media(max-width:600px){.form-row{grid-template-columns:1fr;}.header-right .logo-text{display:none;}.stats-grid{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+
+<!-- PIN SCREEN -->
+<div id="pin-screen" class="pin-screen" style="display:none;">
+  <div class="pin-box">
+    <div style="font-size:44px;margin-bottom:12px;">🔒</div>
+    <h2 style="font-weight:800;margin-bottom:6px;color:var(--txt);">SubTracker</h2>
+    <p style="color:var(--muted);font-size:13px;margin-bottom:20px;">Entrez votre PIN</p>
+    <input id="pin-input" type="password" maxlength="6" class="f-input" style="text-align:center;font-size:22px;letter-spacing:8px;margin-bottom:10px;" placeholder="••••"/>
+    <p id="pin-error" style="color:#FF6B6B;font-size:12px;margin-bottom:10px;display:none;">Code incorrect</p>
+    <button class="btn-primary" style="width:100%;" onclick="checkPin()">Déverrouiller</button>
+  </div>
+</div>
+
+<!-- ONBOARDING -->
+<div id="onboarding" style="display:none;min-height:100vh;display:none;align-items:center;justify-content:center;padding:20px;background:var(--bg);">
+  <div style="background:var(--card);border-radius:20px;padding:36px;max-width:420px;width:100%;border:1px solid var(--border);box-shadow:0 20px 60px rgba(0,0,0,.08);">
+    <div style="font-size:52px;text-align:center;margin-bottom:14px;">👋</div>
+    <h1 style="text-align:center;margin-bottom:10px;">Bienvenue sur SubTracker</h1>
+    <p style="color:var(--muted);text-align:center;font-size:14px;line-height:1.7;margin-bottom:16px;">Ton gestionnaire d'abonnements, documents et budget — gratuit et privé.</p>
+    <div id="onboarding-features"></div>
+    <div style="margin-top:18px;margin-bottom:16px;">
+      <p style="color:var(--muted);font-size:12px;margin-bottom:6px;">Ton prénom (optionnel)</p>
+      <input id="ob-name" class="f-input" placeholder="Ex: Alex"/>
+    </div>
+    <button class="btn-primary" style="width:100%;font-size:15px;padding:13px;" onclick="finishOnboarding()">C'est parti 🚀</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none;">
+  <div id="toast-el" class="toast" style="display:none;"></div>
+
+  <header>
+    <div class="logo">
+      <div class="logo-mark">S</div>
+      <span class="logo-text">SubTracker</span>
+    </div>
+    <div class="header-right">
+      <button class="icon-btn" onclick="toggleHide()" id="hide-btn" title="Masquer montants">🙈</button>
+      <button class="icon-btn" onclick="toggleTheme()" id="theme-btn">🌙</button>
+      <select class="cur-select" id="currency-select" onchange="setCurrency(this.value)">
+        <option>€</option><option>$</option><option>£</option><option>CHF</option>
+      </select>
+      <nav>
+        <button class="nav-btn active" data-tab="dashboard" onclick="setTab('dashboard')" title="Dashboard">📊</button>
+        <button class="nav-btn" data-tab="subs" onclick="setTab('subs')" title="Abonnements">💳</button>
+        <button class="nav-btn" data-tab="docs" onclick="setTab('docs')" title="Documents">📁</button>
+        <button class="nav-btn" data-tab="family" onclick="setTab('family')" title="Famille">👨‍👩‍👧‍👦</button>
+        <button class="nav-btn" data-tab="settings" onclick="setTab('settings')" title="Paramètres">⚙️</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div id="page-dashboard" class="page active"></div>
+    <div id="page-subs" class="page"></div>
+    <div id="page-docs" class="page"></div>
+    <div id="page-family" class="page"></div>
+    <div id="page-settings" class="page"></div>
+  </main>
+</div>
+
+<!-- MODAL -->
+<div id="modal-overlay" class="overlay" style="display:none;" onclick="closeModal()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <h2 class="modal-title" id="modal-title">Modal</h2>
+      <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+const SK = 'subtracker_html_v1';
+const COLORS = ['#6C5CE7','#FF6B6B','#FF9F43','#FECA57','#48DBFB','#1DD1A1','#FD79A8','#00B894','#E17055','#A29BFE'];
+const SUB_CATS = ['Streaming','Musique','Gaming','Logiciel','Assurance','Téléphone','Internet','Sport','Éducation','Autre'];
+const DOC_CATS = ['Identité','Bancaire','Assurance','Fiscal','Santé','Véhicule','Contrat','Autre'];
+const CAT_ICONS = {Streaming:'🎬',Musique:'🎵',Gaming:'🎮',Logiciel:'💻',Assurance:'🛡️',Téléphone:'📱',Internet:'🌐',Sport:'💪',Éducation:'📚',Autre:'📦'};
+const DOC_ICONS = {Identité:'🪪',Bancaire:'🏦',Assurance:'🛡️',Fiscal:'📊',Santé:'🏥',Véhicule:'🚗',Contrat:'📝',Autre:'📄'};
+const AVATARS = ['👤','👨','👩','👦','👧','👴','👵','🧑'];
+const MEMBER_COLORS = ['#6C5CE7','#FF6B6B','#FF9F43','#1DD1A1','#48DBFB','#FD79A8'];
+const FEATURES = ['💳 Suis tous tes abonnements','📁 Organise tes documents','👨‍👩‍👧‍👦 Mode famille','🔒 Protection par PIN','📊 Dashboard complet'];
+
+let data = loadData();
+let hideAmounts = false;
+let currentTab = 'dashboard';
+let editingId = null;
+let filterCat = 'Tout';
+let filterMember = 'all';
+let sortBy = 'Nom A→Z';
+let settingsTab = 'general';
+
+function loadData() {
+  try {
+    const r = localStorage.getItem(SK);
+    if (!r) return defaultData();
+    const d = JSON.parse(r);
+    if (!d.members) d.members = defaultMembers();
+    if (!d.currency) d.currency = '€';
+    if (!d.theme) d.theme = 'light';
+    if (!d.accent) d.accent = '#6C5CE7';
+    if (!d.subs) d.subs = [];
+    if (!d.docs) d.docs = [];
+    return d;
+  } catch(e) { return defaultData(); }
+}
+
+function defaultData() {
+  return {subs:[],docs:[],members:defaultMembers(),currency:'€',theme:'light',accent:'#6C5CE7',pin:'',budgetMax:'',userName:'',onboarded:false};
+}
+
+function defaultMembers() {
+  return [{id:'global',name:'Tout le monde',avatar:'👨‍👩‍👧‍👦',color:'#6C5CE7'}];
+}
+
+function saveData() {
+  try { localStorage.setItem(SK, JSON.stringify(data)); } catch(e) {}
+}
+
+function setAccent(c) {
+  document.documentElement.style.setProperty('--accent', c);
+}
+
+function toMonthly(price, period) {
+  const v = parseFloat(price) || 0;
+  if (period === 'Annuel') return v / 12;
+  if (period === 'Hebdomadaire') return v * 4.33;
+  return v;
+}
+
+function daysUntil(dateStr) {
+  if (!dateStr) return null;
+  return Math.ceil((new Date(dateStr) - new Date()) / 86400000);
+}
+
+function fmtDate(dateStr) {
+  if (!dateStr) return '';
+  const p = dateStr.split('-');
+  return p.length === 3 ? p[2]+'/'+p[1]+'/'+p[0] : dateStr;
+}
+
+function am(v) { return hideAmounts ? '••••' : v; }
+
+function notify(msg, type) {
+  const t = document.getElementById('toast-el');
+  t.textContent = msg;
+  t.style.background = type === 'err' ? '#FF6B6B' : '#1DD1A1';
+  t.style.display = 'block';
+  setTimeout(() => { t.style.display = 'none'; }, 2500);
+}
+
+function toggleTheme() {
+  data.theme = data.theme === 'dark' ? 'light' : 'dark';
+  document.body.classList.toggle('dark', data.theme === 'dark');
+  document.getElementById('theme-btn').textContent = data.theme === 'dark' ? '☀️' : '🌙';
+  saveData();
+}
+
+function toggleHide() {
+  hideAmounts = !hideAmounts;
+  document.getElementById('hide-btn').textContent = hideAmounts ? '👁' : '🙈';
+  render();
+}
+
+function setCurrency(v) {
+  data.currency = v;
+  saveData();
+  render();
+}
+
+function setTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-'+tab).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  render();
+}
+
+function openModal(title, html) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').innerHTML = html;
+  document.getElementById('modal-overlay').style.display = 'flex';
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').style.display = 'none';
+  editingId = null;
+}
+
+// ── COMPUTED
+function getActiveSubs() { return data.subs.filter(s => !s.paused); }
+function getTotalMonthly() { return getActiveSubs().reduce((a,s) => a + toMonthly(s.price, s.period), 0); }
+function getAlerts() {
+  const alerts = [];
+  data.subs.forEach(s => { const d = daysUntil(s.renewDate); if (d !== null && d >= 0 && d <= 14) alerts.push({name:s.name,days:d,color:s.color,label:'Renouvellement'}); });
+  data.docs.forEach(doc => { const d = daysUntil(doc.expiry); if (d !== null && d >= 0 && d <= 30) alerts.push({name:doc.name,days:d,color:'#FF6B6B',label:'Doc expire'}); });
+  return alerts.sort((a,b) => a.days - b.days);
+}
+
+// ── RENDER
+function render() {
+  renderDashboard();
+  renderSubs();
+  renderDocs();
+  renderFamily();
+  renderSettings();
+}
+
+function renderDashboard() {
+  const totalMonthly = getTotalMonthly();
+  const totalAnnual = totalMonthly * 12;
+  const alerts = getAlerts();
+  const activeSubs = getActiveSubs();
+  const budgetMax = parseFloat(data.budgetMax) || 0;
+  const overBudget = budgetMax > 0 && totalMonthly > budgetMax;
+  const budgetPct = budgetMax > 0 ? Math.min((totalMonthly / budgetMax) * 100, 100) : 0;
+  const top3 = [...activeSubs].sort((a,b) => toMonthly(b.price,b.period) - toMonthly(a.price,a.period)).slice(0,3);
+  const catTotals = SUB_CATS.map(cat => ({cat, total: activeSubs.filter(s => s.category === cat).reduce((a,s) => a + toMonthly(s.price,s.period), 0)})).filter(c => c.total > 0).sort((a,b) => b.total - a.total);
+
+  let html = '';
+  html += `<div class="page-top"><div><h1>Bonjour${data.userName?' '+data.userName:''} 👋</h1><p class="sub-title">Vue d'ensemble de tes finances</p></div></div>`;
+
+  if (alerts.length > 0) {
+    html += `<div class="alert-banner"><span>⚠️</span>`;
+    alerts.slice(0,4).forEach(a => { html += `<span class="alert-chip" style="border-color:${a.color};color:${a.color};">${a.label} — <b>${a.name}</b> dans ${a.days}j</span>`; });
+    html += `</div>`;
+  }
+
+  if (overBudget) html += `<div class="over-budget">🚨 Budget dépassé — ${am(totalMonthly.toFixed(2))} ${data.currency} / max ${data.budgetMax} ${data.currency}</div>`;
+
+  html += `<div class="stats-grid">
+    <div class="stat-card main"><div class="stat-icon">💳</div><div class="stat-label">Ce mois-ci</div><div class="stat-val">${am(totalMonthly.toFixed(2))} ${data.currency}</div><div class="stat-hint">${activeSubs.length} actif${activeSubs.length!==1?'s':''}</div></div>
+    <div class="stat-card"><div class="stat-icon">📅</div><div class="stat-label">Par an</div><div class="stat-val" style="color:var(--accent)">${am(totalAnnual.toFixed(2))} ${data.currency}</div><div class="stat-hint">projection</div></div>
+    <div class="stat-card"><div class="stat-icon">📁</div><div class="stat-label">Documents</div><div class="stat-val" style="color:#00B894">${data.docs.length}</div><div class="stat-hint">enregistrés</div></div>
+    <div class="stat-card"><div class="stat-icon">⚠️</div><div class="stat-label">Alertes</div><div class="stat-val" style="color:${alerts.length>0?'#FF6B6B':'#1DD1A1'}">${alerts.length}</div><div class="stat-hint">à venir</div></div>
+  </div>`;
+
+  if (budgetMax > 0) {
+    html += `<div class="card"><div style="display:flex;justify-content:space-between;margin-bottom:10px;"><span style="font-size:13px;font-weight:700;color:var(--txt)">Budget mensuel</span><span style="font-size:13px;font-weight:700;color:${overBudget?'#FF6B6B':'var(--accent)'};">${am(totalMonthly.toFixed(2))} / ${data.budgetMax} ${data.currency}</span></div><div class="budget-bar-track"><div class="budget-bar-fill" style="width:${budgetPct}%;background:${overBudget?'#FF6B6B':'var(--accent)'};"></div></div><div style="font-size:11px;color:var(--muted);text-align:right;">${budgetPct.toFixed(0)}%</div></div>`;
+  }
+
+  if (top3.length > 0) {
+    html += `<div class="card"><div class="card-title">Top 3 les plus chers</div>`;
+    const medals = ['🥇','🥈','🥉'];
+    top3.forEach((s,i) => { html += `<div style="display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--inp);border-radius:9px;margin-bottom:6px;"><span style="font-size:18px;">${medals[i]}</span><span style="flex:1;font-weight:600;font-size:13px;color:var(--txt);">${s.name}</span><span style="font-weight:800;color:var(--accent);font-size:13px;">${am(toMonthly(s.price,s.period).toFixed(2))} ${data.currency}/mois</span></div>`; });
+    html += `</div>`;
+  }
+
+  if (catTotals.length > 0) {
+    html += `<div class="card"><div class="card-title">Répartition</div>`;
+    catTotals.forEach(({cat, total}) => {
+      const pct = totalMonthly > 0 ? (total/totalMonthly)*100 : 0;
+      const sub = data.subs.find(s => s.category === cat);
+      const clr = sub ? sub.color : 'var(--accent)';
+      html += `<div class="bar-row"><span class="bar-label">${CAT_ICONS[cat]||'📦'} ${cat}</span><div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${clr};"></div></div><span class="bar-amt">${am(total.toFixed(2))} ${data.currency}</span></div>`;
+    });
+    html += `</div>`;
+  }
+
+  const withRenew = data.subs.filter(s => s.renewDate).sort((a,b) => a.renewDate < b.renewDate ? -1 : 1).slice(0,5);
+  if (withRenew.length > 0) {
+    html += `<div class="card"><div class="card-title">Prochains renouvellements</div>`;
+    withRenew.forEach(s => {
+      const days = daysUntil(s.renewDate);
+      const clr = days<=7?'#FF6B6B':days<=30?'#E17055':'#00B894';
+      html += `<div class="renew-row" style="border-left-color:${s.color};"><span style="flex:1;font-size:13px;font-weight:600;color:var(--txt);">${s.name}</span><span style="font-size:12px;color:var(--muted);">${fmtDate(s.renewDate)}</span><span style="font-size:11px;font-weight:700;color:${clr};background:${clr}18;padding:3px 10px;border-radius:20px;">${days===0?'Auj.':days>0?'dans '+days+'j':'Passé'}</span></div>`;
+    });
+    html += `</div>`;
+  }
+
+  if (data.subs.length === 0) {
+    html += `<div class="empty"><div class="empty-emoji">💳</div><div class="empty-title">Aucun abonnement</div><div class="empty-sub">Commence par ajouter tes abonnements</div><button class="btn-primary" onclick="setTab('subs')">Ajouter un abonnement</button></div>`;
+  }
+
+  document.getElementById('page-dashboard').innerHTML = html;
+}
+
+function getFilteredSubs() {
+  let list = [...data.subs];
+  if (filterCat !== 'Tout') list = list.filter(s => s.category === filterCat);
+  if (filterMember !== 'all') list = list.filter(s => (s.memberIds||['global']).includes(filterMember));
+  if (sortBy === 'Nom A→Z') list.sort((a,b) => a.name.localeCompare(b.name));
+  else if (sortBy === 'Prix ↑') list.sort((a,b) => toMonthly(a.price,a.period) - toMonthly(b.price,b.period));
+  else if (sortBy === 'Prix ↓') list.sort((a,b) => toMonthly(b.price,b.period) - toMonthly(a.price,a.period));
+  else if (sortBy === 'Renouvellement') list.sort((a,b) => (a.renewDate||'9999') < (b.renewDate||'9999') ? -1 : 1);
+  return list;
+}
+
+function renderSubs() {
+  const totalMonthly = getTotalMonthly();
+  let html = `<div class="page-top"><div><h1>Abonnements</h1><p class="sub-title">Total mensuel : <b style="color:var(--accent);">${am(totalMonthly.toFixed(2))} ${data.currency}</b></p></div><div style="display:flex;gap:8px;"><button class="btn-primary" onclick="openSubModal()">+ Ajouter</button><button class="btn-secondary" onclick="openExportModal()">↗ Export</button></div></div>`;
+
+  html += `<div class="filter-row">`;
+  ['Tout',...SUB_CATS].forEach(cat => { html += `<button class="chip${filterCat===cat?' active':''}" onclick="setFilterCat('${cat}')">${cat!=='Tout'&&CAT_ICONS[cat]?CAT_ICONS[cat]+' ':''}${cat}</button>`; });
+  html += `</div><div class="toolbar"><select class="sort-select" onchange="setSortBy(this.value)">`;
+  ['Nom A→Z','Prix ↑','Prix ↓','Renouvellement'].forEach(o => { html += `<option${sortBy===o?' selected':''}>${o}</option>`; });
+  html += `</select><select class="sort-select" onchange="setFilterMember(this.value)"><option value="all">Tous les membres</option>`;
+  data.members.forEach(m => { html += `<option value="${m.id}"${filterMember===m.id?' selected':''}>${m.avatar} ${m.name}</option>`; });
+  html += `</select></div><div class="sub-grid">`;
+
+  const list = getFilteredSubs();
+  list.forEach(s => {
+    const monthly = toMonthly(s.price, s.period);
+    const tags = s.tags ? s.tags.split(',').map(t=>t.trim()).filter(Boolean) : [];
+    const members = data.members.filter(m => (s.memberIds||['global']).includes(m.id));
+    html += `<div class="sub-card" style="border-top-color:${s.color};">`;
+    if (s.paused) html += `<div class="pause-badge">PAUSE</div>`;
+    html += `<div class="sub-head"><div class="sub-avatar" style="background:${s.color}22;color:${s.color};">${CAT_ICONS[s.category]||'📦'}</div><div><div class="sub-name">${s.name}</div><div class="sub-cat">${s.category}</div></div><div class="sub-actions"><button class="act-btn" onclick="togglePauseSub(${s.id})" title="${s.paused?'Reprendre':'Pause'}">${s.paused?'▶':'⏸'}</button><button class="act-btn" onclick="dupSub(${s.id})" title="Dupliquer">⧉</button><button class="act-btn" onclick="openSubModal(${s.id})" title="Modifier">✎</button><button class="act-btn red" onclick="deleteSub(${s.id})">✕</button></div></div>`;
+    html += `<div class="sub-price">${am(parseFloat(s.price).toFixed(2))} ${data.currency}<span style="font-size:12px;font-weight:400;color:var(--muted);">/${s.period.toLowerCase()}</span></div>`;
+    if (s.period !== 'Mensuel') html += `<div class="sub-monthly">≈ ${am(monthly.toFixed(2))} ${data.currency}/mois</div>`;
+    if (members.length > 0) { html += `<div class="tags-row">`; members.forEach(m => { html += `<span class="tag" style="background:${m.color}22;color:${m.color};">${m.avatar} ${m.name}</span>`; }); html += `</div>`; }
+    if (s.renewDate || tags.length > 0) { html += `<div class="tags-row">`; if (s.renewDate) html += `<span class="tag" style="background:var(--accent)18;color:var(--accent);">↻ ${fmtDate(s.renewDate)}</span>`; tags.forEach(t => { html += `<span class="tag" style="background:var(--accent)18;color:var(--accent);">${t}</span>`; }); html += `</div>`; }
+    if (s.note) html += `<div class="sub-note">💬 ${s.note}</div>`;
+    html += `</div>`;
+  });
+
+  html += `</div>`;
+  if (list.length === 0) html += `<div class="empty"><div class="empty-emoji">🔍</div><div class="empty-title">Aucun résultat</div></div>`;
+  document.getElementById('page-subs').innerHTML = html;
+}
+
+function renderDocs() {
+  const filtered = filterMember === 'all' ? data.docs : data.docs.filter(d => (d.memberId||'global') === filterMember);
+  let html = `<div class="page-top"><div><h1>Documents</h1><p class="sub-title">${data.docs.length} document${data.docs.length!==1?'s':''}</p></div><div style="display:flex;gap:8px;"><select class="sort-select" onchange="setFilterMember(this.value)"><option value="all">Tous</option>`;
+  data.members.forEach(m => { html += `<option value="${m.id}"${filterMember===m.id?' selected':''}>${m.avatar} ${m.name}</option>`; });
+  html += `</select><button class="btn-primary" onclick="openDocModal()">+ Ajouter</button></div></div><div class="doc-list">`;
+
+  filtered.forEach(doc => {
+    const days = daysUntil(doc.expiry);
+    const expired = days !== null && days < 0;
+    const urgent = days !== null && days >= 0 && days <= 30;
+    const leftColor = expired ? '#FF6B6B' : urgent ? '#FECA57' : 'var(--border)';
+    const tags = doc.tags ? doc.tags.split(',').map(t=>t.trim()).filter(Boolean) : [];
+    const member = data.members.find(m => m.id === (doc.memberId||'global'));
+    html += `<div class="doc-card" style="border-left-color:${leftColor};"><div class="doc-icon">${DOC_ICONS[doc.category]||'📄'}</div><div class="doc-body"><div class="doc-name">${doc.name}</div><div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:4px;"><span class="tag" style="background:var(--inp);color:var(--muted);">${doc.category}</span>`;
+    if (member) html += `<span class="tag" style="background:${member.color}22;color:${member.color};">${member.avatar} ${member.name}</span>`;
+    tags.forEach(t => { html += `<span class="tag" style="background:var(--accent)18;color:var(--accent);">${t}</span>`; });
+    html += `</div>`;
+    if (doc.expiry) html += `<div style="font-size:12px;color:${expired?'#FF6B6B':urgent?'#E17055':'var(--muted)'};">${expired?'⚠️ Expiré le':'📅 Expire le'} ${fmtDate(doc.expiry)}</div>`;
+    if (doc.link) html += `<a href="${doc.link}" target="_blank" style="font-size:12px;color:var(--accent);display:block;margin-top:3px;">🔗 Voir en ligne</a>`;
+    if (doc.note) html += `<div class="doc-note">${doc.note}</div>`;
+    html += `</div><div style="display:flex;gap:4px;"><button class="act-btn" onclick="openDocModal(${doc.id})">✎</button><button class="act-btn red" onclick="deleteDoc(${doc.id})">✕</button></div></div>`;
+  });
+
+  html += `</div>`;
+  if (filtered.length === 0) html += `<div class="empty"><div class="empty-emoji">📁</div><div class="empty-title">Aucun document</div><button class="btn-primary" onclick="openDocModal()">Ajouter</button></div>`;
+  document.getElementById('page-docs').innerHTML = html;
+}
+
+function renderFamily() {
+  const activeSubs = getActiveSubs();
+  let html = `<div class="page-top"><div><h1>Mode Famille</h1><p class="sub-title">Répartition par membre</p></div></div>`;
+  html += `<div class="card"><div class="card-title">Membres du foyer</div><div class="member-grid">`;
+
+  data.members.forEach(m => {
+    const mTotal = activeSubs.filter(s => (s.memberIds||['global']).includes(m.id)).reduce((a,s) => {
+      return a + toMonthly(s.price,s.period) / ((s.memberIds||['global']).length);
+    }, 0);
+    const mCount = activeSubs.filter(s => (s.memberIds||['global']).includes(m.id)).length;
+    html += `<div class="member-card">${m.id!=='global'?`<button class="act-btn red" style="position:absolute;top:8px;right:8px;" onclick="deleteMember('${m.id}')">✕</button>`:''}<div style="font-size:32px;margin-bottom:8px;">${m.avatar}</div><div style="font-weight:700;font-size:14px;color:var(--txt);margin-bottom:2px;">${m.name}</div><div style="font-size:11px;color:var(--muted);margin-bottom:8px;">${mCount} abo.</div><div style="font-size:18px;font-weight:800;color:${m.color};">${am(mTotal.toFixed(2))} <span style="font-size:11px;">${data.currency}/mois</span></div></div>`;
+  });
+
+  html += `</div><div style="background:var(--inp);border-radius:12px;padding:14px 16px;"><p style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:12px;">Ajouter un membre</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;"><input id="new-member-name" class="f-input" placeholder="Prénom" style="width:130px;"/><div style="display:flex;gap:3px;" id="avatar-picker">`;
+  AVATARS.forEach(a => { html += `<button onclick="selectAvatar('${a}')" id="av-${a}" style="font-size:16px;background:var(--card);border:1px solid var(--border);border-radius:6px;width:30px;height:30px;cursor:pointer;">${a}</button>`; });
+  html += `</div><div style="display:flex;gap:4px;">`;
+  MEMBER_COLORS.forEach(c => { html += `<div onclick="selectMemberColor('${c}')" id="mc-${c}" style="width:20px;height:20px;border-radius:50%;background:${c};cursor:pointer;"></div>`; });
+  html += `</div><button class="btn-primary" onclick="addMember()">+ Ajouter</button></div></div></div>`;
+
+  data.members.forEach(m => {
+    const mSubs = activeSubs.filter(s => (s.memberIds||['global']).includes(m.id));
+    if (mSubs.length === 0) return;
+    const mTotal = mSubs.reduce((a,s) => a + toMonthly(s.price,s.period)/((s.memberIds||['global']).length), 0);
+    html += `<div class="card" style="border-top:3px solid ${m.color};"><div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;"><span style="font-size:26px;">${m.avatar}</span><div><div style="font-weight:700;font-size:15px;color:var(--txt);">${m.name}</div><div style="font-size:12px;color:var(--muted);">${am(mTotal.toFixed(2))} ${data.currency}/mois · ${mSubs.length} abo.</div></div></div>`;
+    mSubs.forEach(s => {
+      const share = toMonthly(s.price,s.period)/((s.memberIds||['global']).length);
+      html += `<div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--inp);border-radius:9px;margin-bottom:6px;"><div style="width:7px;height:7px;border-radius:50%;background:${s.color};flex-shrink:0;"></div><span style="flex:1;font-size:13px;font-weight:600;color:var(--txt);">${s.name}</span>${(s.memberIds||[]).length>1?`<span style="font-size:10px;color:var(--muted);">÷${(s.memberIds||[]).length}</span>`:''}<span style="font-weight:800;color:${m.color};font-size:12px;">${am(share.toFixed(2))} ${data.currency}</span></div>`;
+    });
+    html += `</div>`;
+  });
+
+  document.getElementById('page-family').innerHTML = html;
+  window._selectedAvatar = AVATARS[0];
+  window._selectedMemberColor = MEMBER_COLORS[0];
+}
+
+function renderSettings() {
+  let html = `<h1 style="margin-bottom:20px;">Paramètres</h1><div class="settings-tabs">`;
+  [['general','⚙️ Général'],['security','🔒 Sécurité'],['data','💾 Données'],['appearance','🎨 Apparence']].forEach(([k,lb]) => {
+    html += `<button class="chip${settingsTab===k?' active':''}" onclick="setSettingsTab('${k}')">${lb}</button>`;
+  });
+  html += `</div>`;
+
+  if (settingsTab === 'general') {
+    html += `<div class="card"><p class="card-title">PRÉNOM</p><input class="f-input" style="max-width:280px;" placeholder="Ton prénom" value="${data.userName||''}" oninput="data.userName=this.value;saveData();"/></div>`;
+    html += `<div class="card"><p class="card-title">BUDGET MAX MENSUEL</p><div style="display:flex;gap:8px;align-items:center;"><input class="f-input" type="number" style="width:160px;" placeholder="Ex: 50" value="${data.budgetMax||''}" oninput="data.budgetMax=this.value;saveData();renderDashboard();"/><span style="color:var(--muted);">${data.currency}</span></div></div>`;
+  }
+
+  if (settingsTab === 'security') {
+    html += `<div class="card"><p class="card-title">CODE PIN</p>`;
+    if (data.pin && data.pin.length >= 4) {
+      html += `<p style="color:#1DD1A1;font-size:13px;margin-bottom:14px;">✅ PIN activé</p><button class="btn-secondary" style="color:#FF6B6B;border-color:#FF6B6B;" onclick="data.pin='';saveData();renderSettings();notify('PIN désactivé','err');">Désactiver</button>`;
+    } else {
+      html += `<div style="display:flex;gap:8px;"><input id="new-pin" class="f-input" type="password" maxlength="6" placeholder="Nouveau PIN (4-6 chiffres)" style="width:200px;"/><button class="btn-primary" onclick="activatePin()">Activer</button></div>`;
+    }
+    html += `</div>`;
+  }
+
+  if (settingsTab === 'data') {
+    html += `<div class="card"><p class="card-title">EXPORTER</p><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn-primary" onclick="exportJSON()">💾 Sauvegarder (JSON)</button><button class="btn-secondary" onclick="openExportModal()">📋 Copier récap</button></div></div>`;
+    html += `<div class="card"><p class="card-title">IMPORTER</p><textarea id="import-text" class="f-input" style="width:100%;height:90px;resize:vertical;" placeholder="Colle ton JSON ici..."></textarea><button class="btn-primary" style="margin-top:10px;" onclick="importJSON()">Importer</button></div>`;
+    html += `<div class="card" style="border:1px solid #FF6B6B22;"><p class="card-title" style="color:#FF6B6B;">ZONE DANGEREUSE</p><button style="background:#fff0f0;color:#FF6B6B;border:1px solid #FF6B6B;border-radius:9px;padding:9px 16px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;" onclick="resetAll()">🗑️ Tout réinitialiser</button></div>`;
+  }
+
+  if (settingsTab === 'appearance') {
+    html += `<div class="card"><p class="card-title">COULEUR PRINCIPALE</p><div class="color-picker">`;
+    COLORS.forEach(c => { html += `<div class="color-dot" style="background:${c};${data.accent===c?'box-shadow:0 0 0 3px white,0 0 0 5px '+c:''}" onclick="setAccentColor('${c}')"></div>`; });
+    html += `</div></div>`;
+  }
+
+  document.getElementById('page-settings').innerHTML = html;
+}
+
+// ── ACTIONS SUBS
+function setFilterCat(cat) { filterCat = cat; renderSubs(); }
+function setSortBy(val) { sortBy = val; renderSubs(); }
+function setFilterMember(val) { filterMember = val; renderSubs(); renderDocs(); }
+function setSettingsTab(t) { settingsTab = t; renderSettings(); }
+
+function togglePauseSub(id) {
+  data.subs = data.subs.map(s => s.id === id ? {...s, paused: !s.paused} : s);
+  saveData(); render();
+}
+
+function dupSub(id) {
+  const s = data.subs.find(s => s.id === id);
+  if (!s) return;
+  data.subs.push({...s, id: Date.now(), name: s.name+' (copie)'});
+  saveData(); render(); notify('Dupliqué ✓');
+}
+
+function deleteSub(id) {
+  if (!confirm('Supprimer cet abonnement ?')) return;
+  data.subs = data.subs.filter(s => s.id !== id);
+  saveData(); render(); notify('Supprimé', 'err');
+}
+
+function deleteDoc(id) {
+  if (!confirm('Supprimer ce document ?')) return;
+  data.docs = data.docs.filter(d => d.id !== id);
+  saveData(); render(); notify('Supprimé', 'err');
+}
+
+// ── MODAL SUB
+function openSubModal(id) {
+  editingId = id || null;
+  const s = id ? data.subs.find(s => s.id === id) : {name:'',price:'',period:'Mensuel',category:'Streaming',color:COLORS[0],renewDate:'',note:'',tags:'',memberIds:['global'],sharedWith:''};
+  const memberIds = s.memberIds || ['global'];
+
+  let memberBtns = data.members.map(m => `<button type="button" class="member-toggle" id="mtog-${m.id}" style="${memberIds.includes(m.id)?'border-color:'+m.color+';background:'+m.color+'22;color:'+m.color:''}" onclick="toggleSubMember('${m.id}')">${m.avatar} ${m.name}</button>`).join('');
+
+  let colorDots = COLORS.map(c => `<div class="color-dot" id="cdot-${c.replace('#','')}" style="background:${c};${s.color===c?'box-shadow:0 0 0 2px white,0 0 0 4px '+c:''}" onclick="selectSubColor('${c}')"></div>`).join('');
+
+  let catOpts = SUB_CATS.map(c => `<option${s.category===c?' selected':''}>${c}</option>`).join('');
+  let perOpts = ['Mensuel','Annuel','Hebdomadaire'].map(p => `<option${s.period===p?' selected':''}>${p}</option>`).join('');
+
+  const html = `
+    <div class="form-row">
+      <div class="form-group"><label class="field-label">Nom *</label><input class="f-input" id="sf-name" placeholder="Netflix..." value="${s.name}"/></div>
+      <div class="form-group"><label class="field-label">Prix *</label><input class="f-input" id="sf-price" type="number" placeholder="9.99" value="${s.price}"/></div>
+      <div class="form-group"><label class="field-label">Période</label><select class="f-select" id="sf-period">${perOpts}</select></div>
+      <div class="form-group"><label class="field-label">Catégorie</label><select class="f-select" id="sf-cat">${catOpts}</select></div>
+      <div class="form-group"><label class="field-label">Renouvellement</label><input class="f-input" id="sf-renew" type="date" value="${s.renewDate||''}"/></div>
+      <div class="form-group"><label class="field-label">Tags</label><input class="f-input" id="sf-tags" placeholder="famille..." value="${s.tags||''}"/></div>
+      <div class="form-group full"><label class="field-label">Membres</label><div style="display:flex;gap:6px;flex-wrap:wrap;">${memberBtns}</div></div>
+      <div class="form-group full"><label class="field-label">Couleur</label><div class="color-picker">${colorDots}</div></div>
+      <div class="form-group full"><label class="field-label">Note</label><input class="f-input" id="sf-note" placeholder="Optionnel..." value="${s.note||''}"/></div>
+    </div>
+    <div class="modal-actions"><button class="btn-secondary" onclick="closeModal()">Annuler</button><button class="btn-primary" onclick="saveSub()">${editingId?'Enregistrer':'Ajouter'}</button></div>`;
+
+  window._subColor = s.color;
+  window._subMemberIds = [...memberIds];
+  openModal(editingId ? 'Modifier l\'abonnement' : 'Nouvel abonnement', html);
+}
+
+function selectSubColor(c) {
+  window._subColor = c;
+  document.querySelectorAll('.color-dot').forEach(d => d.style.boxShadow = '');
+  const el = document.getElementById('cdot-'+c.replace('#',''));
+  if (el) el.style.boxShadow = '0 0 0 2px white,0 0 0 4px '+c;
+}
+
+function toggleSubMember(id) {
+  const ids = window._subMemberIds || ['global'];
+  const btn = document.getElementById('mtog-'+id);
+  const m = data.members.find(m => m.id === id);
+  if (ids.includes(id)) {
+    if (ids.length === 1) return;
+    window._subMemberIds = ids.filter(i => i !== id);
+    if (btn) { btn.style.borderColor=''; btn.style.background=''; btn.style.color=''; }
+  } else {
+    window._subMemberIds = [...ids, id];
+    if (btn && m) { btn.style.borderColor=m.color; btn.style.background=m.color+'22'; btn.style.color=m.color; }
+  }
+}
+
+function saveSub() {
+  const name = document.getElementById('sf-name').value.trim();
+  const price = document.getElementById('sf-price').value;
+  if (!name || !price) { notify('Nom et prix requis', 'err'); return; }
+  const sub = {
+    id: editingId || Date.now(),
+    name, price,
+    period: document.getElementById('sf-period').value,
+    category: document.getElementById('sf-cat').value,
+    color: window._subColor || COLORS[0],
+    renewDate: document.getElementById('sf-renew').value,
+    tags: document.getElementById('sf-tags').value,
+    note: document.getElementById('sf-note').value,
+    memberIds: window._subMemberIds || ['global'],
+    paused: editingId ? (data.subs.find(s=>s.id===editingId)||{}).paused||false : false
+  };
+  if (editingId) { data.subs = data.subs.map(s => s.id === editingId ? sub : s); }
+  else { data.subs.push(sub); }
+  saveData(); render(); closeModal();
+  notify(editingId ? 'Mis à jour ✓' : 'Abonnement ajouté ✓');
+}
+
+// ── MODAL DOC
+function openDocModal(id) {
+  editingId = id || null;
+  const doc = id ? data.docs.find(d => d.id === id) : {name:'',category:'Identité',note:'',expiry:'',tags:'',memberId:'global',link:''};
+  let catOpts = DOC_CATS.map(c => `<option${doc.category===c?' selected':''}>${c}</option>`).join('');
+  let memberOpts = data.members.map(m => `<option value="${m.id}"${(doc.memberId||'global')===m.id?' selected':''}>${m.avatar} ${m.name}</option>`).join('');
+  const html = `
+    <div style="display:flex;flex-direction:column;gap:11px;margin-bottom:18px;">
+      <div class="form-group"><label class="field-label">Nom *</label><input class="f-input" id="df-name" placeholder="Carte d'identité..." value="${doc.name}"/></div>
+      <div class="form-group"><label class="field-label">Catégorie</label><select class="f-select" id="df-cat">${catOpts}</select></div>
+      <div class="form-group"><label class="field-label">Membre</label><select class="f-select" id="df-member">${memberOpts}</select></div>
+      <div class="form-group"><label class="field-label">Date d'expiration</label><input class="f-input" id="df-expiry" type="date" value="${doc.expiry||''}"/></div>
+      <div class="form-group"><label class="field-label">Lien (Drive...)</label><input class="f-input" id="df-link" placeholder="https://..." value="${doc.link||''}"/></div>
+      <div class="form-group"><label class="field-label">Tags</label><input class="f-input" id="df-tags" placeholder="important..." value="${doc.tags||''}"/></div>
+      <div class="form-group"><label class="field-label">Note</label><input class="f-input" id="df-note" placeholder="Où le trouver..." value="${doc.note||''}"/></div>
+    </div>
+    <div class="modal-actions"><button class="btn-secondary" onclick="closeModal()">Annuler</button><button class="btn-primary" onclick="saveDoc()">${editingId?'Enregistrer':'Ajouter'}</button></div>`;
+  openModal(editingId ? 'Modifier le document' : 'Nouveau document', html);
+}
+
+function saveDoc() {
+  const name = document.getElementById('df-name').value.trim();
+  if (!name) { notify('Nom requis', 'err'); return; }
+  const doc = {
+    id: editingId || Date.now(),
+    name,
+    category: document.getElementById('df-cat').value,
+    memberId: document.getElementById('df-member').value,
+    expiry: document.getElementById('df-expiry').value,
+    link: document.getElementById('df-link').value,
+    tags: document.getElementById('df-tags').value,
+    note: document.getElementById('df-note').value
+  };
+  if (editingId) { data.docs = data.docs.map(d => d.id === editingId ? doc : d); }
+  else { data.docs.push(doc); }
+  saveData(); render(); closeModal();
+  notify(editingId ? 'Mis à jour ✓' : 'Document ajouté ✓');
+}
+
+// ── MEMBERS
+let _newAvatar = AVATARS[0];
+let _newMemberColor = MEMBER_COLORS[0];
+
+function selectAvatar(a) {
+  _newAvatar = a;
+  AVATARS.forEach(av => { const el = document.getElementById('av-'+av); if(el) { el.style.background = av===a?'color-mix(in srgb,var(--accent) 22%,transparent)':'var(--card)'; el.style.borderColor = av===a?'var(--accent)':'var(--border)'; } });
+}
+
+function selectMemberColor(c) {
+  _newMemberColor = c;
+  MEMBER_COLORS.forEach(mc => { const el = document.getElementById('mc-'+mc); if(el) el.style.boxShadow = mc===c?'0 0 0 2px white,0 0 0 4px '+c:'none'; });
+}
+
+function addMember() {
+  const name = document.getElementById('new-member-name').value.trim();
+  if (!name) return;
+  data.members.push({id: String(Date.now()), name, avatar: _newAvatar, color: _newMemberColor});
+  saveData(); renderFamily(); notify('Membre ajouté ✓');
+}
+
+function deleteMember(id) {
+  if (!confirm('Retirer ce membre ?')) return;
+  data.members = data.members.filter(m => m.id !== id);
+  data.subs = data.subs.map(s => { const ids = (s.memberIds||['global']).filter(mid => mid !== id); return {...s, memberIds: ids.length>0?ids:['global']}; });
+  data.docs = data.docs.map(d => d.memberId===id ? {...d, memberId:'global'} : d);
+  saveData(); render(); notify('Retiré', 'err');
+}
+
+// ── SETTINGS ACTIONS
+function activatePin() {
+  const pin = document.getElementById('new-pin').value;
+  if (pin.length < 4) { notify('Minimum 4 chiffres', 'err'); return; }
+  data.pin = pin; saveData(); renderSettings(); notify('PIN activé ✓');
+}
+
+function setAccentColor(c) {
+  data.accent = c;
+  setAccent(c);
+  saveData(); renderSettings();
+}
+
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'subtracker_backup.json';
+  a.click();
+  notify('Sauvegarde téléchargée ✓');
+}
+
+function importJSON() {
+  const txt = document.getElementById('import-text').value;
+  try {
+    const parsed = JSON.parse(txt);
+    data = parsed;
+    saveData(); init(); notify('Importé ✓');
+  } catch(e) { notify('JSON invalide', 'err'); }
+}
+
+function resetAll() {
+  if (!confirm('Supprimer toutes les données ?')) return;
+  data = defaultData();
+  saveData(); init(); notify('Réinitialisé', 'err');
+}
+
+function openExportModal() {
+  const totalMonthly = getTotalMonthly();
+  const totalAnnual = totalMonthly * 12;
+  let preview = `Total mensuel : ${totalMonthly.toFixed(2)} ${data.currency}\nTotal annuel : ${totalAnnual.toFixed(2)} ${data.currency}\n\n`;
+  data.subs.forEach(s => { preview += `• ${s.name} — ${s.price}${data.currency}/${s.period}${s.paused?' [PAUSE]':''}\n`; });
+  preview += '\nDOCUMENTS\n';
+  data.docs.forEach(d => { preview += `• ${d.name} [${d.category}]${d.expiry?' — exp: '+fmtDate(d.expiry):''}\n`; });
+  const html = `<div style="background:var(--inp);border:1px solid var(--border);border-radius:10px;padding:14px;font-size:12px;color:var(--muted);line-height:1.8;margin-bottom:18px;max-height:200px;overflow-y:auto;white-space:pre;font-family:monospace;">${preview}</div><div class="modal-actions"><button class="btn-secondary" onclick="closeModal()">Fermer</button><button class="btn-primary" onclick="copyExport()">📋 Copier</button></div>`;
+  window._exportText = preview;
+  openModal('Exporter', html);
+}
+
+function copyExport() {
+  if (navigator.clipboard) navigator.clipboard.writeText(window._exportText||'');
+  notify('Copié ✓'); closeModal();
+}
+
+// ── PIN
+function checkPin() {
+  const input = document.getElementById('pin-input').value;
+  if (input === data.pin) {
+    document.getElementById('pin-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    init();
+  } else {
+    document.getElementById('pin-error').style.display = 'block';
+    document.getElementById('pin-input').value = '';
+  }
+}
+
+// ── ONBOARDING
+function finishOnboarding() {
+  data.userName = document.getElementById('ob-name').value.trim();
+  data.onboarded = true;
+  saveData();
+  document.getElementById('onboarding').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  init();
+}
+
+// ── INIT
+function init() {
+  setAccent(data.accent || '#6C5CE7');
+  document.body.classList.toggle('dark', data.theme === 'dark');
+  document.getElementById('theme-btn').textContent = data.theme === 'dark' ? '☀️' : '🌙';
+  document.getElementById('currency-select').value = data.currency;
+  render();
+}
+
+// ── BOOT
+window.addEventListener('load', () => {
+  if (data.pin && data.pin.length >= 4) {
+    document.getElementById('pin-screen').style.display = 'flex';
+  } else if (!data.onboarded) {
+    const ob = document.getElementById('onboarding');
+    ob.style.display = 'flex';
+    const feat = document.getElementById('onboarding-features');
+    if (feat) feat.innerHTML = ['💳 Suis tous tes abonnements','📁 Organise tes documents','👨‍👩‍👧‍👦 Mode famille','🔒 Protection par PIN','📊 Dashboard complet'].map(f=>`<div style="background:var(--inp);border-radius:10px;padding:10px 14px;font-size:13px;color:var(--txt);margin-bottom:8px;">${f}</div>`).join('');
+  } else {
+    document.getElementById('app').style.display = 'block';
+    init();
+  }
+});
+</script>
+</body>
+</html>
